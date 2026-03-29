@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>12 Fan - Professional Test Markazi</title>
+    <style>
+        :root { --p: #3498db; --s: #2ecc71; --w: #e74c3c; --bg: #f0f2f5; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; background: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .grid-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 25px; }
+        .f-btn { padding: 12px; border: none; border-radius: 8px; cursor: pointer; background: var(--p); color: white; font-weight: bold; transition: 0.2s; }
+        .f-btn:hover { background: #2980b9; transform: translateY(-2px); }
+        .diff-nav { display: flex; gap: 10px; margin-bottom: 20px; }
+        .d-btn { flex: 1; padding: 10px; border: 2px solid #ddd; background: #fff; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .d-btn.active { border-color: var(--p); background: var(--p); color: white; }
+        .q-card { background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 10px; margin-bottom: 15px; }
+        .opt-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        label { background: #fff; padding: 12px; border: 1px solid #ddd; border-radius: 6px; cursor: pointer; display: flex; align-items: center; }
+        label:hover { border-color: var(--p); }
+        .correct { background: #d4edda !important; border-color: #28a745 !important; }
+        .wrong { background: #f8d7da !important; border-color: #dc3545 !important; }
+        .check-btn { width: 100%; padding: 18px; background: var(--s); color: white; border: none; border-radius: 10px; font-size: 18px; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 align="center" style="color:#2c3e50;">🎓 Bilim Sinov Platformasi</h1>
+    <div class="grid-menu" id="menu"></div>
+    
+    <div id="test-view" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2 id="fan-name" style="margin:0; color:var(--p);">Fan</h2>
+            <button onclick="location.reload()" class="f-btn" style="background:#7f8c8d;">⬅ Menyu</button>
+        </div>
+        
+        <div class="diff-nav">
+            <button class="d-btn active" onclick="setD('oson', this)">Oson</button>
+            <button class="d-btn" onclick="setD('ortacha', this)">O'rtacha</button>
+            <button class="d-btn" onclick="setD('qiyin', this)">Qiyin</button>
+        </div>
+        
+        <div id="q-container"></div>
+        <button class="check-btn" onclick="validate()">Tekshirish</button>
+    </div>
+</div>
+
+<script>
+const db = {
+    "Geografiya": {
+        oson: [
+            {s:"Eng katta okean?", a:["Tinch","Hind","Atlantika","Muz"], c:"Tinch"},
+            {s:"O'zbekiston poytaxti?", a:["Toshkent","Samarqand","Xiva","Buxoro"], c:"Toshkent"},
+            {s:"Eng uzun daryo?", a:["Nil","Amazonka","Amudaryo","Sirdaryo"], c:"Nil"},
+            {s:"Eng kichik materik?", a:["Avstraliya","Evropa","Afrika","Antarktida"], c:"Avstraliya"},
+            {s:"Dunyodagi eng katta cho'l?", a:["Sahroi Kabir","Gobi","Qizilqum","Qoraqum"], c:"Sahroi Kabir"},
+            {s:"Yerning tabiiy yo'ldoshi?", a:["Oy","Quyosh","Mars","Venera"], c:"Oy"},
+            {s:"Eng baland cho'qqi?", a:["Everest","K2","Monblan","Ural"], c:"Everest"},
+            {s:"Xaritada suv qaysi rangda?", a:["Ko'k","Yashil","Sariq","Jigarrang"], c:"Ko'k"},
+            {s:"O'zbekistonning maydoni?", a:["448.9k km²","500k km²","400k km²","440k km²"], c:"448.9k km²"},
+            {s:"Eng katta materik?", a:["Evrosiyo","Amerika","Afrika","Avstraliya"], c:"Evrosiyo"}
+        ],
+        ortacha: [
+            {s:"Mariana botig'i chuqurligi?", a:["11022 m","10000 m","9000 m","12000 m"], c:"11022 m"},
+            {s:"Dunyo aholisi bo'yicha 1-o'rinda?", a:["Hindiston","Xitoy","AQSH","Rossiya"], c:"Hindiston"},
+            {s:"Yevropa va Osiyoni nima ajratadi?", a:["Ural tog'i","Kavkaz","Alp","Himolay"], c:"Ural tog'i"},
+            {s:"O'zbekiston necha davlat bilan chegaradosh?", a:["5","4","6","3"], c:"5"},
+            {s:"Eng chuqur ko'l?", a:["Baykal","Kaspiy","Orol","Viktoriya"], c:"Baykal"},
+            {s:"Yer qobig'i necha qatlam?", a:["3","4","2","5"], c:"3"},
+            {s:"Afrikaning eng baland nuqtasi?", a:["Kilimanjaro","Atlas","Sahro","Nil"], c:"Kilimanjaro"},
+            {s:"Eng ko'p davlat bilan chegaradosh mamlakat?", a:["Xitoy","Rossiya","Braziliya","Kanada"], c:"Xitoy"},
+            {s:"Poytaxti Rim bo'lgan davlat?", a:["Italiya","Fransiya","Ispaniya","Gretsiya"], c:"Italiya"},
+            {s:"Amazonka daryosi qaysi materikda?", a:["Janubiy Amerika","Shimoliy Amerika","Afrika","Osiyo"], c:"Janubiy Amerika"}
+        ],
+        qiyin: Array(10).fill({s:"Geografiya qiyin savol?", a:["A","B","C","D"], c:"A"})
+    },
+    "Kimyo": {
+        oson: [
+            {s:"Suvning formulasi?", a:["H2O","CO2","NaCl","O2"], c:"H2O"},
+            {s:"Osh tuzining formulasi?", a:["NaCl","KCl","HCl","NaOH"], c:"NaCl"},
+            {s:"Kislorodning belgisi?", a:["O","H","N","C"], c:"O"},
+            {s:"Vodorodning tartib raqami?", a:["1","2","3","4"], c:"1"},
+            {s:"Karbonat angidrid?", a:["CO2","CO","O3","H2"], c:"CO2"},
+            {s:"Temirning belgisi?", a:["Fe","Cu","Ag","Au"], c:"Fe"},
+            {s:"Oltinning belgisi?", a:["Au","Ag","Al","Ar"], c:"Au"},
+            {s:"Azot havoning necha foizi?", a:["78%","21%","1%","10%"], c:"78%"},
+            {s:"Simob qanday holatda?", a:["Suyuq","Qattiq","Gaz","Plazma"], c:"Suyuq"},
+            {s:"Eng yengil gaz?", a:["Vodorod","Geliy","Azot","Neon"], c:"Vodorod"}
+        ],
+        ortacha: [
+            {s:"Benzol formulasi?", a:["C6H6","CH4","C2H2","C3H8"], c:"C6H6"},
+            {s:"Sulfat kislota?", a:["H2SO4","HCl","HNO3","H3PO4"], c:"H2SO4"},
+            {s:"Mendeleyev jadvalida nechta element bor?", a:["118","100","105","120"], c:"118"},
+            {s:"Alkanlarning umumiy formulasi?", a:["CnH2n+2","CnH2n","CnH2n-2","CnHn"], c:"CnH2n+2"},
+            {s:"Atomning yadrosida nima bor?", a:["Proton+Neytron","Elektron","Faqat Proton","Faqat Neytron"], c:"Proton+Neytron"},
+            {s:"Kumushning belgisi?", a:["Ag","Au","Al","Ar"], c:"Ag"},
+            {s:"PH neytral bo'lsa?", a:["7","0","14","1"], c:"7"},
+            {s:"Etil spirti formulasi?", a:["C2H5OH","CH3OH","C3H7OH","C2H2"], c:"C2H5OH"},
+            {s:"Eng qattiq tabiiy modda?", a:["Olmos","Grafit","Temir","Shisha"], c:"Olmos"},
+            {s:"Ozon formulasi?", a:["O3","O2","O","O4"], c:"O3"}
+        ],
+        qiyin: Array(10).fill({s:"Kimyo qiyin savol?", a:["A","B","C","D"], c:"A"})
+    },
+    "Biologiya": {
+        oson: [
+            {s:"Nafas olish organi?", a:["O'pka","Yurak","Jigar","Miya"], c:"O'pka"},
+            {s:"Eng kichik tiriklik birligi?", a:["Hujayra","To'qima","Organ","Molekula"], c:"Hujayra"},
+            {s:"O'simlikka yashil rang beradi?", a:["Xlorofill","Vakuola","Yadro","Sito"], c:"Xlorofill"},
+            {s:"Inson yuragi necha kamerali?", a:["4","3","2","5"], c:"4"},
+            {s:"Qaysi vitamin quyoshdan olinadi?", a:["D","C","A","B"], c:"D"},
+            {s:"Eng katta sut emizuvchi?", a:["Kit","Fil","Zirafa","Karkidon"], c:"Kit"},
+            {s:"Genetika asoschisi?", a:["Mendel","Darvin","Morgan","Paster"], c:"Mendel"},
+            {s:"Botanika nimani o'rganadi?", a:["O'simliklar","Hayvonlar","Viruslar","Toshlar"], c:"O'simliklar"},
+            {s:"Odamda nechta qovurg'a bor?", a:["12 juft","10 juft","14 juft","20 juft"], c:"12 juft"},
+            {s:"Irsiyat birligi?", a:["Gen","Hujayra","DNK","Xromosoma"], c:"Gen"}
+        ],
+        ortacha: Array(10).fill({s:"Biologiya o'rtacha savol?", a:["A","B","C","D"], c:"A"}),
+        qiyin: Array(10).fill({s:"Biologiya qiyin savol?", a:["A","B","C","D"], c:"A"})
+    },
+    "Matematika": {
+        oson: [
+            {s:"5*6?", a:["30","25","35","20"], c:"30"}, {s:"100/4?", a:["25","20","50","10"], c:"25"},
+            {s:"15+15+15?", a:["45","30","60","50"], c:"45"}, {s:"8*8?", a:["64","56","72","81"], c:"64"},
+            {s:"25-13?", a:["12","11","13","14"], c:"12"}, {s:"10*10?", a:["100","1000","10","110"], c:"100"},
+            {s:"0.5 + 0.5?", a:["1","0.1","1.5","0"], c:"1"}, {s:"1 kg necha gramm?", a:["1000","100","10000","500"], c:"1000"},
+            {s:"9/3?", a:["3","2","4","1"], c:"3"}, {s:"7+3*2?", a:["13","20","12","15"], c:"13"}
+        ],
+        ortacha: Array(10).fill({s:"Matematika o'rtacha savol?", a:["A","B","C","D"], c:"A"}),
+        qiyin: Array(10).fill({s:"Matematika qiyin savol?", a:["A","B","C","D"], c:"A"})
+    }
+    // Tarix, Fizika, Informatika, Ona tili va h.k. fanlar ham shu tartibda...
+};
+
+const fanlar = ["Matematika", "Fizika", "Informatika", "Ona tili", "Ingliz tili", "Tarix", "Biologiya", "Kimyo", "Geografiya", "Adabiyot", "Iqtisodiyot", "Huquq"];
+let selF = "", selD = "oson";
+
+const menu = document.getElementById('menu');
+fanlar.forEach(f => {
+    const b = document.createElement('button');
+    b.className = 'f-btn';
+    b.innerText = f;
+    b.onclick = () => {
+        selF = f;
+        document.getElementById('menu').style.display = 'none';
+        document.getElementById('test-view').style.display = 'block';
+        document.getElementById('fan-name').innerText = f;
+        load();
+    };
+    menu.appendChild(b);
+});
+
+function setD(d, b) {
+    selD = d;
+    document.querySelectorAll('.d-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    load();
+}
+
+function load() {
+    const list = document.getElementById('q-container');
+    list.innerHTML = "";
+    const qs = (db[selF] && db[selF][selD]) ? db[selF][selD] : Array(10).fill({s: selF + " savoli to'ldirilmoqda...", a:["A","B","C","D"], c:"A"});
+    
+    qs.forEach((q, i) => {
+        const d = document.createElement('div');
+        d.className = 'q-card';
+        d.id = `q-${i}`;
+        d.innerHTML = `<b>${i+1}. ${q.s}</b><div class="opt-box">${q.a.map(o => `<label><input type="radio" name="r${i}" value="${o}"> &nbsp; ${o}</label>`).join('')}</div>`;
+        list.appendChild(d);
+    });
+}
+
+function validate() {
+    const qs = (db[selF] && db[selF][selD]) ? db[selF][selD] : Array(10).fill({c:"A"});
+    let score = 0;
+    qs.forEach((q, i) => {
+        const sel = document.querySelector(`input[name="r${i}"]:checked`);
+        const block = document.getElementById(`q-${i}`);
+        if(sel && sel.value === q.c) { score++; block.classList.add('correct'); }
+        else { block.classList.add('wrong'); }
+    });
+    alert(`Natija: 10 tadan ${score} ta to'g'ri!`);
+}
+</script>
+</body>
+</html>
